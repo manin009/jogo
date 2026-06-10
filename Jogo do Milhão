@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Show do Milhão – Romantismo</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:   #08082A;
+    --deep:   #110A38;
+    --card:   #16104A;
+    --gold:   #F5C842;
+    --goldD:  #C49A18;
+    --white:  #FFFFFF;
+    --offW:   #D8D8FF;
+    --muted:  #8080BB;
+    --easy:   #3DE87A;
+    --med:    #F5A030;
+    --hard:   #F04040;
+    --green:  #28D464;
+    --red:    #EE3A3A;
+    --ansB:   #1A1460;
+    --ansHov: #241C80;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--navy);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    overflow: hidden;
+    color: var(--white);
+    user-select: none;
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+  .screen.active { opacity: 1; pointer-events: all; }
+
+  /* ══════════════════════════════
+     SCREEN: INTRO
+  ══════════════════════════════ */
+  #s-intro {
+    background: radial-gradient(ellipse at 50% 40%, #1A1060 0%, #08082A 70%);
+  }
+
+  .stars-bg {
+    position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  }
+  .star {
+    position: absolute; border-radius: 50%;
+    background: var(--gold); opacity: 0;
+    animation: twinkle var(--d, 3s) var(--delay, 0s) infinite ease-in-out;
+  }
+  @keyframes twinkle {
+    0%,100% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: 0.8; transform: scale(1); }
+  }
+
+  .trophy-ring {
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    border: 4px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    background: var(--deep);
+    box-shadow: 0 0 60px rgba(245,200,66,0.3), inset 0 0 30px rgba(245,200,66,0.1);
+    animation: pulse-ring 3s ease-in-out infinite;
+    font-size: 90px;
+    margin-bottom: 32px;
+  }
+  @keyframes pulse-ring {
+    0%,100% { box-shadow: 0 0 40px rgba(245,200,66,0.25), inset 0 0 20px rgba(245,200,66,0.08); }
+    50%      { box-shadow: 0 0 80px rgba(245,200,66,0.50), inset 0 0 40px rgba(245,200,66,0.15); }
+  }
+
+  .intro-title {
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 800;
+    color: var(--gold);
+    letter-spacing: 6px;
+    text-align: center;
+    text-shadow: 0 0 30px rgba(245,200,66,0.5);
+    animation: fadeUp 1s ease both 0.3s;
+  }
+  .intro-sub {
+    font-size: clamp(14px, 2vw, 20px);
+    color: var(--offW);
+    margin-top: 10px;
+    letter-spacing: 2px;
+    opacity: 0.8;
+    font-style: italic;
+    animation: fadeUp 1s ease both 0.6s;
+  }
+  .intro-info {
+    display: flex; gap: 24px; margin-top: 28px;
+    animation: fadeUp 1s ease both 0.9s;
+  }
+  .intro-badge {
+    padding: 6px 18px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+  .badge-easy { background: rgba(61,232,122,0.15); color: var(--easy); border: 1px solid rgba(61,232,122,0.4); }
+  .badge-med  { background: rgba(245,160,48,0.15); color: var(--med);  border: 1px solid rgba(245,160,48,0.4); }
+  .badge-hard { background: rgba(240,64,64,0.15);  color: var(--hard); border: 1px solid rgba(240,64,64,0.4); }
+
+  .btn-start {
+    margin-top: 36px;
+    padding: 16px 56px;
+    background: var(--gold);
+    color: var(--navy);
+    border: none; border-radius: 40px;
+    font-size: 18px; font-weight: 800;
+    letter-spacing: 2px; cursor: pointer;
+    box-shadow: 0 0 30px rgba(245,200,66,0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+    animation: fadeUp 1s ease both 1.2s;
+  }
+  .btn-start:hover { transform: scale(1.05); box-shadow: 0 0 50px rgba(245,200,66,0.6); }
+  .btn-start:active { transform: scale(0.97); }
+
+  /* ══════════════════════════════
+     SCREEN: LADDER
+  ══════════════════════════════ */
+  #s-ladder {
+    background: radial-gradient(ellipse at 50% 30%, #1A1060 0%, #08082A 65%);
+  }
+  .ladder-title {
+    font-size: clamp(22px,3vw,32px);
+    font-weight: 800; color: var(--gold);
+    letter-spacing: 4px; margin-bottom: 20px;
+    text-shadow: 0 0 20px rgba(245,200,66,0.4);
+  }
+  .ladder-list {
+    display: flex; flex-direction: column; gap: 5px;
+    width: min(420px, 90vw);
+  }
+  .ladder-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 18px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+    font-size: 14px; color: var(--muted);
+    transition: all 0.3s;
+  }
+  .ladder-item.safe { background: rgba(61,232,122,0.06); border-color: rgba(61,232,122,0.3); color: var(--easy); }
+  .ladder-item .l-prize { font-weight: 700; color: var(--gold); font-size: 14px; }
+  .ladder-item.safe .l-prize { color: var(--easy); }
+
+  .btn-ladder-go {
+    margin-top: 24px;
+    padding: 12px 40px;
+    background: transparent;
+    color: var(--gold); border: 2px solid var(--gold);
+    border-radius: 30px; font-size: 15px; font-weight: 700;
+    cursor: pointer; letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+  .btn-ladder-go:hover { background: rgba(245,200,66,0.15); }
+
+  /* ══════════════════════════════
+     SCREEN: QUESTION
+  ══════════════════════════════ */
+  #s-question {
+    background: radial-gradient(ellipse at 50% 20%, #180E50 0%, #08082A 60%);
+    padding: 20px;
+    gap: 14px;
+  }
+
+  .q-topbar {
+    width: 100%; max-width: 860px;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 20px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(245,200,66,0.25);
+    border-radius: 10px;
+    animation: slideDown 0.4s ease both;
+  }
+  .q-num { font-size: 14px; color: var(--muted); }
+  .q-prize-top { font-size: 16px; font-weight: 800; color: var(--gold); }
+  .q-level { font-size: 14px; font-weight: 700; }
+  .q-level.easy { color: var(--easy); }
+  .q-level.medium { color: var(--med); }
+  .q-level.hard { color: var(--hard); }
+
+  .q-box {
+    width: 100%; max-width: 860px;
+    min-height: 110px;
+    background: var(--card);
+    border: 2px solid rgba(245,200,66,0.35);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px 30px;
+    text-align: center;
+    font-size: clamp(15px, 2.2vw, 20px);
+    line-height: 1.5;
+    color: var(--white);
+    animation: slideDown 0.4s ease both 0.1s;
+    box-shadow: 0 0 30px rgba(245,200,66,0.08);
+  }
+
+  .answers-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%; max-width: 860px;
+    animation: slideUp 0.4s ease both 0.2s;
+  }
+
+  .ans-btn {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 20px;
+    background: var(--ansB);
+    border: 1.5px solid rgba(80,70,180,0.5);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    font-size: clamp(13px, 1.8vw, 16px);
+    color: var(--offW);
+    text-align: left;
+    min-height: 64px;
+  }
+  .ans-btn:hover:not(.disabled) {
+    background: var(--ansHov);
+    border-color: rgba(160,140,255,0.7);
+    transform: translateY(-2px);
+  }
+  .ans-btn:active:not(.disabled) { transform: scale(0.98); }
+  .ans-btn.disabled { cursor: default; }
+
+  .ans-letter {
+    font-size: 18px; font-weight: 800;
+    color: var(--gold);
+    min-width: 24px; text-align: center;
+    flex-shrink: 0;
+  }
+
+  /* Answer states */
+  .ans-btn.selected {
+    background: rgba(245,200,66,0.18);
+    border-color: var(--gold);
+    animation: pulseSel 0.5s ease;
+  }
+  .ans-btn.thinking {
+    animation: thinkBlink 0.4s ease infinite alternate;
+  }
+  @keyframes thinkBlink {
+    from { background: rgba(245,200,66,0.12); }
+    to   { background: rgba(245,200,66,0.28); }
+  }
+  .ans-btn.correct {
+    background: rgba(40,212,100,0.20) !important;
+    border-color: var(--green) !important;
+    color: var(--green) !important;
+    animation: correctPop 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  .ans-btn.correct .ans-letter { color: var(--green) !important; }
+  .ans-btn.wrong {
+    background: rgba(238,58,58,0.20) !important;
+    border-color: var(--red) !important;
+    color: rgba(238,58,58,0.7) !important;
+    animation: wrongShake 0.5s ease both;
+  }
+  .ans-btn.wrong .ans-letter { color: var(--red) !important; }
+  .ans-btn.dim {
+    opacity: 0.28;
+  }
+
+  @keyframes pulseSel {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.015); }
+    100% { transform: scale(1); }
+  }
+  @keyframes correctPop {
+    0%   { transform: scale(0.95); }
+    60%  { transform: scale(1.04); }
+    100% { transform: scale(1); }
+  }
+  @keyframes wrongShake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+
+  /* Controls row */
+  .q-controls {
+    display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center;
+    animation: slideUp 0.4s ease both 0.3s;
+  }
+  .help-btn {
+    padding: 8px 20px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 20px; color: var(--offW);
+    font-size: 13px; cursor: pointer;
+    transition: all 0.2s; letter-spacing: 0.5px;
+  }
+  .help-btn:hover:not(.used):not(:disabled) { background: rgba(255,255,255,0.12); color: var(--white); }
+  .help-btn.used { opacity: 0.25; text-decoration: line-through; cursor: default; }
+  .help-btn:disabled { opacity: 0.25; cursor: default; }
+
+  /* Mini ladder */
+  .mini-ladder {
+    position: fixed; right: 16px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 2px;
+    opacity: 0.85;
+    animation: fadeIn 0.5s ease both 0.5s;
+  }
+  .ml-item {
+    font-size: 10px; color: #44448A; text-align: right;
+    padding: 1px 0; line-height: 1.4;
+    transition: all 0.3s;
+  }
+  .ml-item.active { color: var(--gold); font-weight: 700; font-size: 11px; }
+  .ml-item.done   { color: #2A8040; }
+
+  /* ══════════════════════════════
+     FEEDBACK OVERLAY
+  ══════════════════════════════ */
+  #feedback-overlay {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(8,8,42,0.88);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.35s ease;
+    z-index: 100;
+  }
+  #feedback-overlay.show { opacity: 1; pointer-events: all; }
+
+  .feedback-card {
+    background: var(--deep);
+    border-radius: 20px;
+    padding: 36px 48px;
+    max-width: 540px; width: 90%;
+    text-align: center;
+    transform: scale(0.85);
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    border: 2px solid rgba(255,255,255,0.08);
+  }
+  #feedback-overlay.show .feedback-card { transform: scale(1); }
+
+  .fb-icon { font-size: 52px; margin-bottom: 14px; }
+  .fb-title { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+  .fb-correct .fb-title { color: var(--green); }
+  .fb-wrong  .fb-title { color: var(--red); }
+  .fb-answer { font-size: 15px; color: var(--offW); margin-bottom: 12px; line-height: 1.5; }
+  .fb-explain {
+    font-size: 13px; color: var(--muted);
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px; padding: 12px 16px;
+    line-height: 1.6; margin-bottom: 20px;
+    border: 1px solid rgba(255,255,255,0.07);
+    text-align: left;
+  }
+  .fb-explain strong { color: #8888CC; }
+
+  .fb-prize-won {
+    display: inline-block;
+    padding: 8px 24px;
+    background: rgba(40,212,100,0.12);
+    border: 1.5px solid var(--green);
+    border-radius: 20px;
+    font-size: 16px; font-weight: 800; color: var(--green);
+    margin-bottom: 20px;
+  }
+  .fb-prize-lost {
+    display: inline-block;
+    padding: 8px 24px;
+    background: rgba(238,58,58,0.10);
+    border: 1.5px solid var(--red);
+    border-radius: 20px;
+    font-size: 14px; font-weight: 700; color: var(--red);
+    margin-bottom: 20px;
+  }
+
+  .btn-next {
+    padding: 12px 40px;
+    background: var(--gold); color: var(--navy);
+    border: none; border-radius: 30px;
+    font-size: 16px; font-weight: 800;
+    cursor: pointer; letter-spacing: 1px;
+    transition: all 0.2s;
+    box-shadow: 0 0 20px rgba(245,200,66,0.3);
+  }
+  .btn-next:hover { transform: scale(1.05); box-shadow: 0 0 35px rgba(245,200,66,0.5); }
+
+  /* ══════════════════════════════
+     HELP POPUP
+  ══════════════════════════════ */
+  #help-popup {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(8,8,42,0.80);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.25s;
+    z-index: 200;
+  }
+  #help-popup.show { opacity: 1; pointer-events: all; }
+  .hp-card {
+    background: var(--card);
+    border: 1.5px solid rgba(245,200,66,0.35);
+    border-radius: 16px; padding: 28px 36px;
+    max-width: 380px; width: 88%; text-align: center;
+    transform: scale(0.9);
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  #help-popup.show .hp-card { transform: scale(1); }
+  .hp-title { font-size: 18px; font-weight: 800; color: var(--gold); margin-bottom: 10px; }
+  .hp-body  { font-size: 15px; color: var(--offW); line-height: 1.7; }
+  .hp-bars  { display: flex; gap: 8px; justify-content: center; margin: 14px 0; flex-wrap: wrap; }
+  .hp-bar   { padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 700;
+              background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); }
+  .btn-close-hp {
+    margin-top: 16px; padding: 9px 28px;
+    background: transparent; border: 1.5px solid var(--gold);
+    border-radius: 20px; color: var(--gold);
+    font-size: 14px; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-close-hp:hover { background: rgba(245,200,66,0.12); }
+
+  /* ══════════════════════════════
+     SCREEN: END
+  ══════════════════════════════ */
+  #s-end {
+    background: radial-gradient(ellipse at 50% 40%, #1A1060 0%, #08082A 65%);
+  }
+  .end-trophy {
+    font-size: 90px;
+    animation: trophyBounce 1s cubic-bezier(0.34,1.56,0.64,1) both 0.3s;
+  }
+  @keyframes trophyBounce {
+    from { transform: translateY(-60px) scale(0.5); opacity: 0; }
+    to   { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  .end-title {
+    font-size: clamp(30px,5vw,52px);
+    font-weight: 800; color: var(--gold);
+    letter-spacing: 4px; text-align: center;
+    text-shadow: 0 0 30px rgba(245,200,66,0.5);
+    animation: fadeUp 0.6s ease both 0.7s;
+  }
+  .end-sub {
+    font-size: clamp(14px,2vw,18px);
+    color: var(--offW); text-align: center;
+    margin-top: 8px; opacity: 0.8;
+    animation: fadeUp 0.6s ease both 0.9s;
+  }
+  .end-prize {
+    font-size: clamp(28px,4vw,44px);
+    font-weight: 800;
+    margin: 20px 0 28px;
+    animation: fadeUp 0.6s ease both 1.1s;
+  }
+  .end-prize.won  { color: var(--green); text-shadow: 0 0 30px rgba(40,212,100,0.4); }
+  .end-prize.lost { color: var(--red);   text-shadow: 0 0 20px rgba(238,58,58,0.3); }
+
+  .btn-restart {
+    padding: 14px 48px;
+    background: transparent; border: 2px solid var(--gold);
+    border-radius: 30px; color: var(--gold);
+    font-size: 16px; font-weight: 700; cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+    animation: fadeUp 0.6s ease both 1.3s;
+  }
+  .btn-restart:hover { background: rgba(245,200,66,0.15); transform: scale(1.04); }
+
+  /* confetti */
+  .confetti-piece {
+    position: fixed;
+    width: 10px; height: 10px;
+    opacity: 0;
+    animation: confettiFall var(--dur, 2.5s) ease var(--delay, 0s) forwards;
+    pointer-events: none; z-index: 300;
+    border-radius: 2px;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ── GABARITO ── */
+  #s-gabarito {
+    background: radial-gradient(ellipse at 50% 30%, #180E50 0%, #08082A 60%);
+    overflow-y: auto; padding: 30px 20px;
+    justify-content: flex-start;
+    align-items: center;
+  }
+  .gab-title {
+    font-size: 28px; font-weight: 800; color: var(--gold);
+    letter-spacing: 4px; margin-bottom: 20px;
+    text-shadow: 0 0 20px rgba(245,200,66,0.35);
+    text-align: center;
+  }
+  .gab-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; width: 100%; max-width: 800px;
+  }
+  .gab-card {
+    background: rgba(22,16,74,0.8);
+    border: 1px solid rgba(80,70,180,0.35);
+    border-radius: 10px; padding: 12px 16px;
+  }
+  .gab-q { font-size: 11px; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .gab-ans { font-size: 13px; font-weight: 700; color: var(--easy); }
+  .btn-gab-back {
+    margin-top: 20px; padding: 10px 30px;
+    background: transparent; border: 1.5px solid var(--muted);
+    border-radius: 20px; color: var(--muted);
+    font-size: 13px; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-gab-back:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ── TRANSITIONS ── */
+  @keyframes slideDown {
+    from { transform: translateY(-20px); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes fadeUp {
+    from { transform: translateY(24px); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 0.85; }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .answers-grid { grid-template-columns: 1fr; }
+    .gab-grid     { grid-template-columns: 1fr; }
+    .mini-ladder  { display: none; }
+    .q-topbar     { flex-wrap: wrap; gap: 4px; }
+  }
+  @media (max-height: 560px) {
+    .q-box    { min-height: 70px; font-size: 14px; }
+    .ans-btn  { min-height: 50px; padding: 8px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ STARS BG ══ -->
+<div class="stars-bg" id="stars-bg"></div>
+
+<!-- ══════════════════════════
+     SCREEN: INTRO
+══════════════════════════ -->
+<div class="screen active" id="s-intro">
+  <div class="trophy-ring">🏆</div>
+  <div class="intro-title">SHOW DO MILHÃO</div>
+  <div class="intro-sub">Tema: Romantismo Literário</div>
+  <div class="intro-info">
+    <span class="intro-badge badge-easy">✦ Fácil</span>
+    <span class="intro-badge badge-med">✦✦ Média</span>
+    <span class="intro-badge badge-hard">✦✦✦ Difícil</span>
+  </div>
+  <button class="btn-start" onclick="showLadder()">JOGAR AGORA</button>
+</div>
+
+<!-- ══════════════════════════
+     SCREEN: LADDER
+══════════════════════════ -->
+<div class="screen" id="s-ladder">
+  <div class="ladder-title">ESCADA DE PRÊMIOS</div>
+  <div class="ladder-list" id="ladder-list"></div>
+  <button class="btn-ladder-go" onclick="startGame()">Começar Jogo →</button>
+</div>
+
+<!-- ══════════════════════════
+     SCREEN: QUESTION
+══════════════════════════ -->
+<div class="screen" id="s-question">
+  <div class="q-topbar">
+    <span class="q-num" id="q-num">Pergunta 1 de 10</span>
+    <span class="q-prize-top" id="q-prize-top">R$ 1.000</span>
+    <span class="q-level" id="q-level-tag">FÁCIL</span>
+  </div>
+
+  <div class="q-box" id="q-text">Texto da pergunta aqui</div>
+
+  <div class="answers-grid" id="answers-grid"></div>
+
+  <div class="q-controls">
+    <button class="help-btn" id="btn-5050"  onclick="use5050()">✂ 50/50</button>
+    <button class="help-btn" id="btn-plat"  onclick="usePlateia()">👥 Plateia</button>
+    <button class="help-btn" id="btn-cards" onclick="useCards()">📞 Cartas</button>
+    <button class="help-btn" onclick="showGabarito()" style="margin-left:8px">📋 Gabarito</button>
+  </div>
+
+  <!-- Mini ladder -->
+  <div class="mini-ladder" id="mini-ladder"></div>
+</div>
+
+<!-- ══════════════════════════
+     FEEDBACK OVERLAY
+══════════════════════════ -->
+<div id="feedback-overlay">
+  <div class="feedback-card" id="feedback-card"></div>
+</div>
+
+<!-- ══════════════════════════
+     HELP POPUP
+══════════════════════════ -->
+<div id="help-popup">
+  <div class="hp-card">
+    <div class="hp-title" id="hp-title"></div>
+    <div class="hp-body"  id="hp-body"></div>
+    <div class="hp-bars"  id="hp-bars"></div>
+    <button class="btn-close-hp" onclick="closeHelp()">Fechar</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════
+     SCREEN: END
+══════════════════════════ -->
+<div class="screen" id="s-end">
+  <div class="end-trophy" id="end-trophy">🏆</div>
+  <div class="end-title" id="end-title">PARABÉNS!</div>
+  <div class="end-sub"   id="end-sub">Você conquistou o prêmio máximo!</div>
+  <div class="end-prize" id="end-prize">R$ 1.000.000</div>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">
+    <button class="btn-restart" onclick="restartGame()">↺ Jogar novamente</button>
+    <button class="btn-restart" onclick="showGabarito()">📋 Ver gabarito</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════
+     SCREEN: GABARITO
+══════════════════════════ -->
+<div class="screen" id="s-gabarito">
+  <div class="gab-title">GABARITO</div>
+  <div class="gab-grid" id="gab-grid"></div>
+  <button class="btn-gab-back" onclick="showScreen('s-end')">← Voltar</button>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+//  DATA
+// ════════════════════════════════════════════
+const QUESTIONS = [
+  {
+    level:"easy", prize:"R$ 1.000",
+    q:"Qual obra é considerada o marco inicial do Romantismo em Portugal?",
+    a:["Camões, de Garrett","Eurico, o Presbítero","Amor de Perdição","Viagens na Minha Terra"],
+    correct:0,
+    exp:"\"Camões\" de Almeida Garrett (1825) é o marco fundador do Romantismo português — escrito durante o exílio do autor na Inglaterra."
+  },
+  {
+    level:"easy", prize:"R$ 2.000",
+    q:"Quem escreveu o romance \"Amor de Perdição\" (1862)?",
+    a:["Eça de Queirós","Almeida Garrett","Camilo Castelo Branco","Alexandre Herculano"],
+    correct:2,
+    exp:"Camilo Castelo Branco escreveu \"Amor de Perdição\" na prisão, em apenas 15 dias. É considerada a obra-prima do Romantismo português."
+  },
+  {
+    level:"easy", prize:"R$ 5.000",
+    q:"O Romantismo surgiu primeiramente em qual país europeu?",
+    a:["França","Itália","Alemanha","Portugal"],
+    correct:2,
+    exp:"O Romantismo nasceu na Alemanha no final do séc. XVIII, com o Sturm und Drang. Goethe e Schiller foram pioneiros do movimento."
+  },
+  {
+    level:"easy", prize:"R$ 10.000",
+    q:"Qual é o principal herói do romance \"O Guarani\" (1857), de José de Alencar?",
+    a:["Iracema","Peri","Martim","Álvaro"],
+    correct:1,
+    exp:"Peri é o índio idealizado e heroico que representa o mito fundador do povo brasileiro no romantismo indianista de Alencar."
+  },
+  {
+    level:"medium", prize:"R$ 20.000",
+    q:"Qual característica NÃO é típica do Romantismo literário?",
+    a:["Valorização da razão","Sentimentalismo exacerbado","Nacionalismo","Idealização do amor"],
+    correct:0,
+    exp:"A valorização da razão é marca do Iluminismo e do Neoclassicismo — o Romantismo reagiu exatamente contra esse racionalismo frio."
+  },
+  {
+    level:"medium", prize:"R$ 50.000",
+    q:"A \"Canção do Exílio\", de Gonçalves Dias, expressa qual sentimento romântico central?",
+    a:["Amor impossível","Saudade da pátria","Misticismo religioso","Pessimismo existencial"],
+    correct:1,
+    exp:"Escrito em Coimbra (1843), o poema celebra a saudade do Brasil — rios, palmeiras, sabiá — sentimento-chave do Romantismo nacional."
+  },
+  {
+    level:"medium", prize:"R$ 100.000",
+    q:"Em qual ano foi publicada \"Iracema\", de José de Alencar?",
+    a:["1857","1865","1872","1848"],
+    correct:1,
+    exp:"\"Iracema\" saiu em 1865. O título é anagrama de \"América\" e a obra trata da origem mítica do povo cearense — índia + colonizador."
+  },
+  {
+    level:"medium", prize:"R$ 250.000",
+    q:"Álvares de Azevedo pertence a qual geração do Romantismo brasileiro?",
+    a:["1ª geração – indianista","2ª geração – ultrarromântica","3ª geração – condoreira","Não pertence ao Romantismo"],
+    correct:1,
+    exp:"A 2ª geração (byronismo) tem Álvares de Azevedo, Casimiro de Abreu e Junqueira Freire. Marcada por morte, tédio e amor frustrado."
+  },
+  {
+    level:"hard", prize:"R$ 500.000",
+    q:"O conceito de \"mal do século\" no Romantismo refere-se a qual sentimento filosófico?",
+    a:["Otimismo racional iluminista","Tédio existencial e angústia de viver","Fé religiosa inabalável","Harmonia plena com a natureza"],
+    correct:1,
+    exp:"O mal-du-siècle (ou weltschmerz) é a dor de existir: tédio, spleen, desencanto com o mundo real — base da 2ª geração romântica."
+  },
+  {
+    level:"hard", prize:"R$ 1.000.000",
+    q:"Qual poeta romântico português é o maior representante do ultrarromantismo e do \"sofrimento de amor\" como essência da existência?",
+    a:["Almeida Garrett","Antero de Quental","Soares de Passos","Cesário Verde"],
+    correct:2,
+    exp:"Soares de Passos (1826-1860) é o símbolo do ultrarromantismo português. \"O Noivado do Sepulcro\" e \"O Firmamento\" definem seu estilo sombrio e melancólico."
+  }
+];
+
+const PRIZES = [
+  "R$ 1.000","R$ 2.000","R$ 5.000","R$ 10.000",
+  "R$ 20.000","R$ 50.000","R$ 100.000","R$ 250.000",
+  "R$ 500.000","R$ 1.000.000"
+];
+const SAFE_PRIZES = [3, 7]; // 0-indexed: questions 4 and 8
+
+// ════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════
+let current = 0;
+let answered = false;
+let used5050 = false;
+let usedPlateia = false;
+let usedCards = false;
+let hidden50 = [];
+let gameOver = false;
+let prevScreen = 's-question';
+
+// ════════════════════════════════════════════
+//  AUDIO (Web Audio API — no files needed)
+// ════════════════════════════════════════════
+const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playTone(freq, type, dur, vol=0.18, delay=0) {
+  try {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = type; o.frequency.value = freq;
+    const t = ctx.currentTime + delay;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.start(t); o.stop(t + dur);
+  } catch(e) {}
+}
+
+function soundCorrect() {
+  playTone(523, 'sine', 0.15, 0.2);
+  playTone(659, 'sine', 0.15, 0.2, 0.12);
+  playTone(784, 'sine', 0.25, 0.22, 0.24);
+  playTone(1047,'sine', 0.35, 0.2, 0.42);
+}
+function soundWrong() {
+  playTone(300, 'sawtooth', 0.12, 0.18);
+  playTone(220, 'sawtooth', 0.18, 0.18, 0.15);
+  playTone(150, 'sawtooth', 0.3,  0.2,  0.32);
+}
+function soundClick() { playTone(440, 'sine', 0.08, 0.1); }
+function soundTick()  { playTone(880, 'square', 0.04, 0.06); }
+function soundSuspense() {
+  [300,320,340,360,380,400,380,360].forEach((f,i) =>
+    playTone(f,'sine',0.15,0.08, i*0.12));
+}
+function soundMillion() {
+  [523,659,784,1047,1319,1568].forEach((f,i) =>
+    playTone(f,'sine',0.4,0.22, i*0.1));
+}
+
+// ════════════════════════════════════════════
+//  STARS
+// ════════════════════════════════════════════
+function buildStars() {
+  const bg = document.getElementById('stars-bg');
+  for (let i=0; i<60; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random()*4+2;
+    s.style.cssText = `
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      width:${size}px; height:${size}px;
+      --d:${2+Math.random()*4}s;
+      --delay:${Math.random()*5}s;
+    `;
+    bg.appendChild(s);
+  }
+}
+
+// ════════════════════════════════════════════
+//  SCREENS
+// ════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+  });
+  const el = document.getElementById(id);
+  // force reflow for animation reset
+  el.querySelectorAll('[style*="animation"]').forEach(e => {
+    e.style.animation = 'none'; void e.offsetWidth; e.style.animation = '';
+  });
+  el.classList.add('active');
+}
+
+// ════════════════════════════════════════════
+//  LADDER SCREEN
+// ════════════════════════════════════════════
+function buildLadder() {
+  const el = document.getElementById('ladder-list');
+  el.innerHTML = '';
+  [...PRIZES].reverse().forEach((prize, i) => {
+    const qi = 9-i;
+    const isSafe = SAFE_PRIZES.includes(qi);
+    const d = document.createElement('div');
+    d.className = 'ladder-item' + (isSafe?' safe':'');
+    d.innerHTML = `<span>${isSafe?'🛡 ':''}Pergunta ${qi+1}</span><span class="l-prize">${prize}</span>`;
+    el.appendChild(d);
+  });
+}
+
+function showLadder() {
+  soundClick();
+  buildLadder();
+  showScreen('s-ladder');
+}
+
+// ════════════════════════════════════════════
+//  MINI LADDER
+// ════════════════════════════════════════════
+function buildMiniLadder() {
+  const el = document.getElementById('mini-ladder');
+  el.innerHTML = '';
+  [...PRIZES].reverse().forEach((prize, i) => {
+    const qi = 9-i;
+    const d = document.createElement('div');
+    d.className = 'ml-item';
+    d.id = 'ml-' + qi;
+    d.textContent = prize;
+    el.appendChild(d);
+  });
+}
+
+function updateMiniLadder() {
+  for (let i=0; i<10; i++) {
+    const el = document.getElementById('ml-'+i);
+    if (!el) continue;
+    el.className = 'ml-item';
+    if (i === current)  el.classList.add('active');
+    else if (i < current) el.classList.add('done');
+  }
+}
+
+// ════════════════════════════════════════════
+//  GAME START / LOAD QUESTION
+// ════════════════════════════════════════════
+function startGame() {
+  soundClick();
+  current = 0; answered = false;
+  used5050 = false; usedPlateia = false; usedCards = false;
+  hidden50 = []; gameOver = false;
+  buildMiniLadder();
+  loadQuestion();
+  showScreen('s-question');
+}
+
+function loadQuestion() {
+  answered = false;
+  hidden50 = [];
+
+  const q = QUESTIONS[current];
+  const letters = ['A','B','C','D'];
+
+  // top bar
+  document.getElementById('q-num').textContent = `Pergunta ${current+1} de 10`;
+  document.getElementById('q-prize-top').textContent = q.prize;
+
+  const lTag = document.getElementById('q-level-tag');
+  const lvlMap = {easy:'FÁCIL',medium:'MÉDIA',hard:'DIFÍCIL'};
+  const lvlCls = {easy:'easy',medium:'medium',hard:'hard'};
+  lTag.textContent = lvlMap[q.level];
+  lTag.className = 'q-level ' + lvlCls[q.level];
+
+  // question
+  const qText = document.getElementById('q-text');
+  qText.style.animation = 'none'; void qText.offsetWidth;
+  qText.style.animation = 'slideDown 0.4s ease both';
+  qText.textContent = q.q;
+
+  // answers
+  const grid = document.getElementById('answers-grid');
+  grid.style.animation = 'none'; void grid.offsetWidth;
+  grid.style.animation = 'slideUp 0.4s ease both 0.15s';
+  grid.innerHTML = '';
+  q.a.forEach((ans, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'ans-btn';
+    btn.id = 'ans-'+i;
+    btn.innerHTML = `<span class="ans-letter">${letters[i]}</span><span>${ans}</span>`;
+    btn.onclick = () => selectAnswer(i);
+    grid.appendChild(btn);
+  });
+
+  // helpers
+  document.getElementById('btn-5050').className = 'help-btn' + (used5050?' used':'');
+  document.getElementById('btn-5050').disabled = used5050;
+  document.getElementById('btn-plat').className = 'help-btn' + (usedPlateia?' used':'');
+  document.getElementById('btn-plat').disabled = usedPlateia;
+  document.getElementById('btn-cards').className = 'help-btn' + (usedCards?' used':'');
+  document.getElementById('btn-cards').disabled = usedCards;
+
+  updateMiniLadder();
+
+  // suspense sound for hard
+  if (q.level === 'hard') setTimeout(() => soundSuspense(), 500);
+}
+
+// ════════════════════════════════════════════
+//  SELECT ANSWER
+// ════════════════════════════════════════════
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+
+  // resume audio ctx if needed
+  if (ctx.state === 'suspended') ctx.resume();
+
+  const q = QUESTIONS[current];
+  const btns = document.querySelectorAll('.ans-btn');
+  btns.forEach(b => { b.classList.add('disabled'); b.onclick = null; });
+
+  const sel = document.getElementById('ans-'+idx);
+  sel.classList.add('selected');
+  soundTick();
+
+  // suspenseful thinking delay
+  let thinkTime = q.level === 'hard' ? 1800 : q.level === 'medium' ? 1200 : 800;
+  sel.classList.add('thinking');
+
+  setTimeout(() => {
+    sel.classList.remove('thinking');
+    const isCorrect = idx === q.correct;
+
+    if (isCorrect) {
+      sel.classList.add('correct');
+      btns.forEach((b,i) => { if (i !== idx) b.classList.add('dim'); });
+      soundCorrect();
+    } else {
+      sel.classList.add('wrong');
+      document.getElementById('ans-'+q.correct).classList.add('correct');
+      btns.forEach((b,i) => { if (i!==idx && i!==q.correct) b.classList.add('dim'); });
+      soundWrong();
+    }
+
+    setTimeout(() => showFeedback(isCorrect, idx), 900);
+  }, thinkTime);
+}
+
+// ════════════════════════════════════════════
+//  FEEDBACK OVERLAY
+// ════════════════════════════════════════════
+function showFeedback(isCorrect, chosenIdx) {
+  const q = QUESTIONS[current];
+  const letters = ['A','B','C','D'];
+  const overlay = document.getElementById('feedback-overlay');
+  const card = document.getElementById('feedback-card');
+
+  let safePrize = getSafePrize();
+
+  if (isCorrect) {
+    const isLast = current === 9;
+    if (isLast) soundMillion();
+    card.className = 'feedback-card fb-correct';
+    card.innerHTML = `
+      <div class="fb-icon">✅</div>
+      <div class="fb-title">Correto!</div>
+      <div class="fb-answer">${letters[q.correct]}) <strong>${q.a[q.correct]}</strong></div>
+      <div class="fb-explain"><strong>Sabia que...</strong><br>${q.exp}</div>
+      <div class="fb-prize-won">✔ ${q.prize} garantidos!</div>
+      <button class="btn-next" onclick="${isLast ? 'showEndWon()' : 'nextQuestion()'}">${isLast ? '🏆 Ver resultado' : 'Próxima pergunta →'}</button>
+    `;
+  } else {
+    card.className = 'feedback-card fb-wrong';
+    card.innerHTML = `
+      <div class="fb-icon">❌</div>
+      <div class="fb-title">Resposta errada!</div>
+      <div class="fb-answer">A correta era: ${letters[q.correct]}) <strong>${q.a[q.correct]}</strong></div>
+      <div class="fb-explain"><strong>Sabia que...</strong><br>${q.exp}</div>
+      <div class="fb-prize-lost">Você vai para casa com ${safePrize}</div>
+      <button class="btn-next" onclick="showEndLost('${safePrize}')">Ver resultado</button>
+    `;
+  }
+
+  overlay.classList.add('show');
+}
+
+function closeFeedback() {
+  document.getElementById('feedback-overlay').classList.remove('show');
+}
+
+function nextQuestion() {
+  closeFeedback();
+  current++;
+  setTimeout(() => loadQuestion(), 350);
+}
+
+// ════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════
+function getSafePrize() {
+  for (let i = current-1; i >= 0; i--) {
+    if (SAFE_PRIZES.includes(i)) return PRIZES[i];
+  }
+  return 'R$ 0';
+}
+
+function use5050() {
+  if (used5050 || answered) return;
+  soundClick();
+  used5050 = true;
+  document.getElementById('btn-5050').classList.add('used');
+  document.getElementById('btn-5050').disabled = true;
+
+  const q = QUESTIONS[current];
+  const wrong = [0,1,2,3].filter(i => i !== q.correct);
+  // also exclude any already hidden by cards logic
+  const toHide = wrong.sort(() => Math.random()-0.5).slice(0,2);
+  hidden50 = toHide;
+  toHide.forEach(i => {
+    const b = document.getElementById('ans-'+i);
+    if (b) {
+      b.style.opacity = '0';
+      b.style.pointerEvents = 'none';
+      b.style.transform = 'scale(0.8)';
+      b.style.transition = 'opacity 0.4s, transform 0.4s';
+    }
+  });
+  showHelp('50/50 aplicado!', 'Duas alternativas erradas foram eliminadas. Agora escolha entre as restantes!', []);
+}
+
+function usePlateia() {
+  if (usedPlateia || answered) return;
+  soundClick();
+  usedPlateia = true;
+  document.getElementById('btn-plat').classList.add('used');
+  document.getElementById('btn-plat').disabled = true;
+
+  const q = QUESTIONS[current];
+  const letters = ['A','B','C','D'];
+  const c = q.correct;
+  const pcts = [0,0,0,0];
+  pcts[c] = Math.floor(52 + Math.random()*32);
+  let rem = 100 - pcts[c];
+  const others = [0,1,2,3].filter(i=>i!==c);
+  others.forEach((idx,i) => {
+    const v = i===others.length-1 ? rem : Math.floor(Math.random()*(rem*0.5));
+    pcts[idx] = v; rem -= v;
+  });
+
+  const bars = pcts.map((p,i) => `<div class="hp-bar" style="color:${i===c?'var(--easy)':'var(--offW)'}">${letters[i]}: ${p}%</div>`).join('');
+  showHelp('👥 Opinião da Plateia', 'Veja o que o público acha:', bars);
+}
+
+function useCards() {
+  if (usedCards || answered) return;
+  soundClick();
+  usedCards = true;
+  document.getElementById('btn-cards').classList.add('used');
+  document.getElementById('btn-cards').disabled = true;
+
+  const q = QUESTIONS[current];
+  const letters = ['A','B','C','D'];
+  const c = q.correct;
+  const other = [0,1,2,3].filter(i=>i!==c).sort(()=>Math.random()-0.5)[0];
+  showHelp('📞 Ajuda das Cartas',
+    `Carta 1 diz: <strong style="color:var(--gold)">${letters[c]}</strong><br>Carta 2 diz: <strong style="color:var(--gold)">${letters[other]}</strong><br><br>Uma delas está certa. Você decide!`, []);
+}
+
+function showHelp(title, body, barsHtml) {
+  document.getElementById('hp-title').textContent = title;
+  document.getElementById('hp-body').innerHTML = body;
+  document.getElementById('hp-bars').innerHTML = barsHtml;
+  document.getElementById('help-popup').classList.add('show');
+}
+
+function closeHelp() {
+  document.getElementById('help-popup').classList.remove('show');
+}
+
+// ════════════════════════════════════════════
+//  END SCREENS
+// ════════════════════════════════════════════
+function showEndWon() {
+  closeFeedback();
+  setTimeout(() => {
+    document.getElementById('end-trophy').textContent = '🏆';
+    document.getElementById('end-title').textContent = 'PARABÉNS!';
+    document.getElementById('end-sub').textContent = 'Você acertou tudo sobre o Romantismo!';
+    const ep = document.getElementById('end-prize');
+    ep.textContent = 'R$ 1.000.000';
+    ep.className = 'end-prize won';
+    showScreen('s-end');
+    spawnConfetti();
+  }, 300);
+}
+
+function showEndLost(safePrize) {
+  closeFeedback();
+  setTimeout(() => {
+    document.getElementById('end-trophy').textContent = '😢';
+    document.getElementById('end-title').textContent = 'QUE PENA!';
+    document.getElementById('end-sub').textContent = 'Você errou a pergunta ' + (current+1) + '.';
+    const ep = document.getElementById('end-prize');
+    ep.textContent = 'Prêmio de segurança: ' + safePrize;
+    ep.className = 'end-prize lost';
+    showScreen('s-end');
+  }, 300);
+}
+
+// ════════════════════════════════════════════
+//  GABARITO
+// ════════════════════════════════════════════
+function showGabarito() {
+  const letters = ['A','B','C','D'];
+  const lvlMap = {easy:'FÁCIL',medium:'MÉDIA',hard:'DIFÍCIL'};
+  const lvlColor = {easy:'var(--easy)',medium:'var(--med)',hard:'var(--hard)'};
+  const grid = document.getElementById('gab-grid');
+  grid.innerHTML = '';
+  QUESTIONS.forEach((q,i) => {
+    const d = document.createElement('div');
+    d.className = 'gab-card';
+    d.innerHTML = `
+      <div class="gab-q">
+        <span>P${i+1} — <span style="color:${lvlColor[q.level]}">${lvlMap[q.level]}</span></span>
+        <span style="color:var(--gold)">${q.prize}</span>
+      </div>
+      <div class="gab-ans">${letters[q.correct]}) ${q.a[q.correct]}</div>
+    `;
+    grid.appendChild(d);
+  });
+  prevScreen = document.querySelector('.screen.active')?.id || 's-end';
+  showScreen('s-gabarito');
+}
+
+// ════════════════════════════════════════════
+//  CONFETTI
+// ════════════════════════════════════════════
+function spawnConfetti() {
+  const colors = ['F5C842','3DE87A','FF6B6B','4FC3F7','CE93D8','FFCC02'];
+  for (let i=0; i<80; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = `
+      left:${Math.random()*100}vw;
+      top:-10px;
+      background:#${colors[Math.floor(Math.random()*colors.length)]};
+      --dur:${2+Math.random()*2}s;
+      --delay:${Math.random()*1.5}s;
+      transform:rotate(${Math.random()*360}deg);
+      width:${6+Math.random()*10}px;
+      height:${6+Math.random()*10}px;
+      border-radius:${Math.random()>0.5?'50%':'2px'};
+    `;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 5000);
+  }
+}
+
+// ════════════════════════════════════════════
+//  RESTART
+// ════════════════════════════════════════════
+function restartGame() {
+  soundClick();
+  current = 0; answered = false;
+  used5050 = false; usedPlateia = false; usedCards = false;
+  hidden50 = []; gameOver = false;
+  showLadder();
+}
+
+// ════════════════════════════════════════════
+//  KEYBOARD
+// ════════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  if (document.getElementById('feedback-overlay').classList.contains('show') ||
+      document.getElementById('help-popup').classList.contains('show')) return;
+  if (!document.getElementById('s-question').classList.contains('active')) return;
+  if (answered) return;
+  const map = {'a':0,'b':1,'c':2,'d':3,'1':0,'2':1,'3':2,'4':3};
+  const k = e.key.toLowerCase();
+  if (map[k] !== undefined) selectAnswer(map[k]);
+});
+
+// Close help with Escape
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeHelp();
+    closeFeedback();
+  }
+});
+
+// ════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════
+buildStars();
+</script>
+</body>
+</html>
